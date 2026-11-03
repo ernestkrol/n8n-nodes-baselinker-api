@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Customer Data Anonymization for AI Tools & MCP (`anonymizeCustomerData`)**:
+  - Added top-level parameter `Anonymize Customer Data` (`anonymizeCustomerData`, boolean, default `false`) to the `BaseLinker` node, visible when `resource` is `orders`, `orderReturns`, or `crm`.
+  - Serves as a strict GDPR/RODO privacy guardrail preventing personal identifiable information (PII) from leaking to LLMs when using BaseLinker as an n8n AI Agent tool or in MCP server integrations.
+  - Automatically masks customer names (`J** K*******`), email addresses (`j***i@e***.com`), phone numbers (`+48 *** *** 789`), logins (`j***i`), street addresses (`[MASKED]`), NIP tax IDs (`******7890`), and bank account / IBAN numbers (`** **** **** **** 3456` / `PL** **** **** **** 3456`) while preserving the last 4 digits for customer service workflows.
+  - Automatically scrubs unformatted emails, phone numbers, and bank accounts from free-text buyer comments (`user_comments`).
+  - Intentionally preserves non-PII operational fields: postal codes, cities, delivery parcel lockers (Paczkomaty), admin notes (`admin_comments`), extra fields, and CRM notes (`notes`).
+  - Integrated seamlessly with `returnSampleData` for testing LLM prompt behavior with masked schemas offline.
+- **Automated Tests**:
+  - Added [`test/Anonymization.test.ts`](test/Anonymization.test.ts) covering unit tests, object transformations, mock executions, and regression across 20 new tests (total 332 passing tests).
+
 ## [0.2.0] - 2026-10-28
 
 ### Added

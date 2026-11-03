@@ -99,6 +99,13 @@ import {
 	normalizeTimestamp,
 } from './GenericFunctions';
 import { getSampleData } from './Samples/SampleData';
+import {
+	anonymizeOrder,
+	anonymizeOrderReturn,
+	anonymizeCrmClient,
+	maskEmail,
+	maskPhone,
+} from './Helpers/Anonymizer';
 
 export class BaseLinker implements INodeType {
 	description: INodeTypeDescription = {
@@ -183,6 +190,19 @@ export class BaseLinker implements INodeType {
 				default: false,
 				description:
 					'Whether to return static mock data without contacting BaseLinker API. Useful for inspecting output schema, testing AI tools, and building downstream mappings without live data or API tokens.',
+			},
+			{
+				displayName: 'Anonymize Customer Data',
+				name: 'anonymizeCustomerData',
+				type: 'boolean',
+				default: false,
+				displayOptions: {
+					show: {
+						resource: ['orders', 'orderReturns', 'crm'],
+					},
+				},
+				description:
+					'Whether to mask customer personal data (names, emails, phones, addresses, bank accounts) in orders, returns, and CRM clients. Recommended when using BaseLinker as an AI Tool or MCP server to comply with GDPR/RODO.',
 			},
 			...orderOperations,
 			...orderFields,
@@ -532,9 +552,21 @@ export class BaseLinker implements INodeType {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
 				const returnSampleData = this.getNodeParameter('returnSampleData', i, false) as boolean;
+				const anonymizeCustomerData = this.getNodeParameter('anonymizeCustomerData', i, false) as boolean;
 
 				if (returnSampleData) {
-					const sample = getSampleData(resource, operation);
+					let sample = getSampleData(resource, operation);
+					if (anonymizeCustomerData) {
+						if (resource === 'orders' && operation === 'getOrders') {
+							sample = (sample as IBaseLinkerOrder[]).map((ord) => anonymizeOrder(ord));
+						} else if (resource === 'orderReturns' && operation === 'getOrderReturns') {
+							sample = (sample as IBaseLinkerOrderReturn[]).map((ret) => anonymizeOrderReturn(ret));
+						} else if (resource === 'crm' && operation === 'getCrmClients') {
+							sample = (sample as IBaseLinkerCrmClient[]).map((cl) => anonymizeCrmClient(cl));
+						} else if (resource === 'crm' && operation === 'getCrmClientData') {
+							sample = anonymizeCrmClient(sample as unknown as IBaseLinkerCrmClient);
+						}
+					}
 					if (Array.isArray(sample)) {
 						for (const item of sample) {
 							returnData.push({
@@ -670,6 +702,10 @@ export class BaseLinker implements INodeType {
 							paginationField,
 							delayMs,
 						});
+					}
+
+					if (anonymizeCustomerData) {
+						orders = orders.map((order) => anonymizeOrder(order));
 					}
 
 					for (const order of orders) {
@@ -2760,9 +2796,10 @@ export class BaseLinker implements INodeType {
 					const email = this.getNodeParameter('orderByEmail', i) as string;
 					const response = await baselinkerApiRequest.call(this, 'getOrdersByEmail', { email });
 					const orders = response.orders || [];
+					const outputEmail = anonymizeCustomerData ? maskEmail(email) : email;
 					for (const ord of orders) {
 						returnData.push({
-							json: { email, ...ord },
+							json: { email: outputEmail, ...ord },
 							pairedItem: { item: i },
 						});
 					}
@@ -2770,9 +2807,10 @@ export class BaseLinker implements INodeType {
 					const phone = this.getNodeParameter('orderByPhone', i) as string;
 					const response = await baselinkerApiRequest.call(this, 'getOrdersByPhone', { phone });
 					const orders = response.orders || [];
+					const outputPhone = anonymizeCustomerData ? maskPhone(phone) : phone;
 					for (const ord of orders) {
 						returnData.push({
-							json: { phone, ...ord },
+							json: { phone: outputPhone, ...ord },
 							pairedItem: { item: i },
 						});
 					}
@@ -3077,6 +3115,10 @@ export class BaseLinker implements INodeType {
 							});
 						}
 
+						if (anonymizeCustomerData) {
+							clients = clients.map((client) => anonymizeCrmClient(client));
+						}
+
 						for (const client of clients) {
 							returnData.push({
 								json: client,
@@ -3100,9 +3142,12 @@ export class BaseLinker implements INodeType {
 
 						const response = await baselinkerApiRequest.call(this, 'getCrmClientData', params);
 						const { status: _status, ...clientData } = response;
+						const finalClientData = anonymizeCustomerData
+							? anonymizeCrmClient(clientData as unknown as IBaseLinkerCrmClient)
+							: clientData;
 
 						returnData.push({
-							json: clientData,
+							json: finalClientData,
 							pairedItem: { item: i },
 						});
 					} else if (operation === 'getCrmClientStatusGroups') {
@@ -7669,6 +7714,10 @@ export class BaseLinker implements INodeType {
 									returns = returns.slice(0, limit);
 								}
 							}
+						}
+
+						if (anonymizeCustomerData) {
+							returns = returns.map((ret) => anonymizeOrderReturn(ret));
 						}
 
 						for (const ret of returns) {

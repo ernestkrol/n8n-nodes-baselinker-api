@@ -4,8 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![BaseLinker API Coverage](https://img.shields.io/badge/API%20Coverage-100%25%20(205%2F205)-success.svg)](docs/coverage-matrix.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-292%20Passing-brightgreen.svg)](test/)
+[![Automated Tests](https://img.shields.io/badge/Tests-332%20Passing-brightgreen.svg)](test/)
 [![n8n Community Node](https://img.shields.io/badge/n8n-Community%20Node-orange.svg)](https://n8n.io/)
+[![AI Ready / MCP](https://img.shields.io/badge/AI%20Tool%20%26%20MCP-Ready%20%2B%20RODO%20Masking-9cf.svg)](#8-ai-agent-mcp--gdprrodo-privacy-guardrail-anonymizecustomerdata)
 
 **Author:** Ernest Król  
 **Project Type:** Independent open-source community node  
@@ -26,6 +27,8 @@
 ## Table of Contents
 - [Overview](#overview)
 - [Essential Optimizations for n8n Workflows](#essential-optimizations-for-n8n-workflows)
+  - [AI Agent, MCP & GDPR/RODO Privacy Guardrail](#8-ai-agent-mcp--gdprrodo-privacy-guardrail-anonymizecustomerdata)
+  - [Instant Mock Schemas (`returnSampleData`)](#9-instant-mock-schemas-for-canvas--ai-tool-testing-returnsampledata)
 - [BaseLinker Trigger Node](#baselinker-trigger-node)
 - [API Methods Coverage](#api-methods-coverage)
 - [Quick Installation](#quick-installation)
@@ -85,6 +88,30 @@ Every operation supports two interchangeable input modes:
 - **Timestamp Normalization:** Automatically converts Unix seconds, milliseconds, ISO 8601 strings, and date strings into BaseLinker-compatible Unix timestamps.
 - **Custom Extra Fields:** Interactive visual builder or raw JSON mapping. Automatically formats empty fields as empty strings `""` per BaseLinker requirements to clear values.
 - **BaseLinker Error Detection:** Intercepts logical errors returned inside HTTP 200 responses (`status: "ERROR"`) and maps them to descriptive `NodeApiError` exceptions.
+
+### 8. AI Agent, MCP & GDPR/RODO Privacy Guardrail (`anonymizeCustomerData`)
+When exposing BaseLinker data to **n8n AI Agents** (`usableAsTool: true`) or **Model Context Protocol (MCP)** servers, streaming raw customer data into LLM prompts poses major GDPR/RODO privacy violations.
+
+The node includes a top-level **`Anonymize Customer Data` (`anonymizeCustomerData: true`)** privacy firewall for `orders`, `orderReturns`, and `crm`:
+- 🛡️ **Masked Customer PII:**
+  - **Full Names:** Masked keeping initials (e.g. `Jan Kowalski` $\rightarrow$ `J** K*******`).
+  - **Email Addresses:** Masked preserving domain structure (e.g. `jan.kowalski@example.com` $\rightarrow$ `j***i@e***.com`).
+  - **Phone Numbers:** Masked preserving country code prefix and last 3 digits (e.g. `+48123456789` $\rightarrow$ `+48 *** *** 789`).
+  - **Logins & Nicknames:** Masked (e.g. `jan_kowalski` $\rightarrow$ `j***i`).
+  - **Street Addresses:** Redacted to `[MASKED]`.
+  - **Tax IDs (NIP):** Masked preserving the last 4 digits (e.g. `1234567890` $\rightarrow$ `******7890`).
+  - **Bank Accounts & IBAN:** Masked preserving country prefix and last 4 digits (e.g. `PL12345678901234567890123456` $\rightarrow$ `PL** **** **** **** 3456`, `12345678901234567890123456` $\rightarrow$ `** **** **** **** 3456`). This protects sensitive financial data while allowing customer service agents/LLMs to verify refunds (*"Confirming refund to account ending in 3456"*).
+  - **SWIFT Codes:** Masked to `[MASKED_SWIFT]`.
+  - **Free-Text Buyer Notes (`user_comments`):** Automatically scrubbed using regex patterns to remove unformatted phone numbers, emails, and bank accounts written in customer notes.
+- 📊 **Preserved Operational & Analytical Fields:**
+  - **Cities & Postal Codes:** Left intact so AI models can execute geographic and logistics queries (*"How many returns occurred in Warsaw?"*, *"Which postal codes experience delivery delays?"*).
+  - **Delivery Points:** Public locker locations (Paczkomaty) and delivery point IDs remain readable.
+  - **Internal Notes & Custom Fields:** Store manager remarks (`admin_comments`), CRM notes (`notes`), and custom extra fields (`custom_extra_fields`) remain untouched.
+  - **Order Items & Statuses:** Products, quantities, prices, currencies, and status IDs remain 100% operational.
+
+### 9. Instant Mock Schemas for Canvas & AI Tool Testing (`returnSampleData`)
+- **Zero API Rate Consumption:** Toggle `Return Sample Data (Mock / Schema Only)` to instantly receive realistic, typed schema payloads across all 8 resources without making external HTTP requests or burning BaseLinker API rate limits.
+- **Offline AI Agent Development:** Combine `returnSampleData: true` with `anonymizeCustomerData: true` to test AI agent tools and prompt handling with masked schemas completely offline.
 
 ---
 
