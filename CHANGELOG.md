@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.3.0] - 2026-12-07
 
 ### Added
 - **Customer Data Anonymization for AI Tools & MCP (`anonymizeCustomerData`)**:
@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Integrated seamlessly with `returnSampleData` for testing LLM prompt behavior with masked schemas offline.
 - **Automated Tests**:
   - Added [`test/Anonymization.test.ts`](test/Anonymization.test.ts) covering unit tests, object transformations, mock executions, and regression across 20 new tests (total 332 passing tests).
+
+---
 
 ## [0.2.0] - 2026-10-28
 
