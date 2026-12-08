@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.1] - 2026-12-08
+
+### Fixed
+- **Product Catalog UI Fields Visibility (`ProductCatalogDescription.ts`)**:
+  - Restored missing `parameterMode` (`Form Fields` / `Raw Parameters (JSON)`) and per-operation `parametersJson` property definitions for 16 core Product Catalog operations (`getInventoryProductsList`, `getInventoryProductsData`, `getInventoryProductsStock`, `getInventoryProductsPrices`, `getInventoryProductLogs`, `addInventory`, `addInventoryWarehouse`, `updateInventoryProductsStock`, `updateInventoryProductsPrices`, `addInventoryProduct`, `addInventoryCategory`, `addInventoryManufacturer`, `addInventoryPriceGroup`, `addInventoryTag`, `getSyncLogList`, `addInventoryPromotion`).
+  - Previously, all UI fields for these operations were hidden in n8n because their `displayOptions` depended on an undefined `parameterMode` property, causing execution failures due to missing required inputs (such as `inventory_id`).
+- **Courier Shipments Form Fields Visibility (`CourierShipmentsDescription.ts`)**:
+  - Scoped `fieldsUi`, `fieldsJson`, `packagesUi`, and `packagesJson` to each operation's own input mode parameter (`createPackageMode`, `getPricePackageMode`, `getCourierServicesMode`) so form fields display correctly for `getPricePackage` and `getCourierServices`.
+
+### Added
+- **Automated Node Schema & `displayOptions` Validation**:
+  - Added [`test/NodeDescriptionValidation.test.ts`](test/NodeDescriptionValidation.test.ts) using `n8n-workflow` `NodeHelpers` to verify parameter dependencies, default/JSON field visibility, `loadOptionsMethod` bindings, and valid JSON defaults across all 214 operations in 9 resources (total 338 passing tests).
+
+---
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
