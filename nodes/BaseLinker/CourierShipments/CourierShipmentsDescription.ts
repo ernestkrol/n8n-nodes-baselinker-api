@@ -1,5 +1,136 @@
 import { INodeProperties } from 'n8n-workflow';
 
+function createCourierFieldsAndPackagesProperties(
+	operation: 'createPackage' | 'getPricePackage' | 'getCourierServices',
+	modePropertyName: 'createPackageMode' | 'getPricePackageMode' | 'getCourierServicesMode',
+): INodeProperties[] {
+	const showInFieldsMode = {
+		resource: ['courierShipments'],
+		operation: [operation],
+		[modePropertyName]: ['fields'],
+	};
+
+	return [
+		{
+			displayName: 'Courier Form Fields',
+			name: 'fieldsUi',
+			placeholder: 'Add Courier Form Field',
+			type: 'fixedCollection',
+			typeOptions: {
+				multipleValues: true,
+			},
+			default: {},
+			displayOptions: {
+				show: showInFieldsMode,
+			},
+			options: [
+				{
+					name: 'fieldValues',
+					displayName: 'Field',
+					values: [
+						{
+							displayName: 'Field ID',
+							name: 'id',
+							type: 'string',
+							default: '',
+							placeholder: 'e.g. service, cod, insurance, package_description',
+							description: 'Field ID retrieved from getCourierFields',
+						},
+						{
+							displayName: 'Field Value',
+							name: 'value',
+							type: 'string',
+							default: '',
+							placeholder: 'e.g. dhl, 101, 55',
+							description: 'Value for the field. For dates provide unix timestamp seconds.',
+						},
+					],
+				},
+			],
+			description: 'Courier specific parameters retrieved from getCourierFields',
+		},
+		{
+			displayName: 'Additional Form Fields (JSON)',
+			name: 'fieldsJson',
+			type: 'string',
+			default: '',
+			placeholder: '[{"id": "service", "value": "dhl"}, {"id": "cod", "value": 100}]',
+			displayOptions: {
+				show: showInFieldsMode,
+			},
+			description: 'Optional raw JSON array of field objects: [{"id": string, "value": any}]. Merged with Courier Form Fields.',
+		},
+		{
+			displayName: 'Packages / Parcels',
+			name: 'packagesUi',
+			placeholder: 'Add Parcel',
+			type: 'fixedCollection',
+			typeOptions: {
+				multipleValues: true,
+			},
+			default: {},
+			displayOptions: {
+				show: showInFieldsMode,
+			},
+			options: [
+				{
+					name: 'packageValues',
+					displayName: 'Parcel',
+					values: [
+						{
+							displayName: 'Weight (kg)',
+							name: 'weight',
+							type: 'number',
+							default: 1,
+							description: 'Parcel weight in kilograms (required by BaseLinker for at least the first parcel)',
+						},
+						{
+							displayName: 'Length (cm)',
+							name: 'length',
+							type: 'number',
+							default: 20,
+							description: 'Parcel length in centimeters',
+						},
+						{
+							displayName: 'Width (cm)',
+							name: 'width',
+							type: 'number',
+							default: 15,
+							description: 'Parcel width in centimeters',
+						},
+						{
+							displayName: 'Height (cm)',
+							name: 'height',
+							type: 'number',
+							default: 10,
+							description: 'Parcel height in centimeters',
+						},
+						{
+							displayName: 'Custom Size (Non-Standard)',
+							name: 'size_custom',
+							type: 'boolean',
+							default: false,
+							description: 'Whether the parcel has non-standard custom dimensions',
+						},
+					],
+				},
+			],
+			description: 'List of parcel dimensions and weights to create',
+		},
+		{
+			displayName: 'Packages / Parcels (JSON)',
+			name: 'packagesJson',
+			type: 'string',
+			default: '',
+			placeholder: '[{"weight": 1.5, "length": 25, "width": 20, "height": 10}]',
+			displayOptions: {
+				show: showInFieldsMode,
+			},
+			description: 'Optional raw JSON array of parcel objects. If provided, overrides or complements the visual parcel collection.',
+		},
+	];
+}
+
 export const courierShipmentsOperations: INodeProperties[] = [
 	{
 		displayName: 'Operation',
@@ -376,139 +507,7 @@ export const courierShipmentsFields: INodeProperties[] = [
 		},
 		description: 'Raw JSON object containing parameters for createPackage matching BaseLinker documentation',
 	},
-	{
-		displayName: 'Courier Form Fields',
-		name: 'fieldsUi',
-		placeholder: 'Add Courier Form Field',
-		type: 'fixedCollection',
-		typeOptions: {
-			multipleValues: true,
-		},
-		default: {},
-		displayOptions: {
-			show: {
-				resource: ['courierShipments'],
-				operation: ['createPackage', 'getPricePackage', 'getCourierServices'],
-				createPackageMode: ['fields'],
-			},
-		},
-		options: [
-			{
-				name: 'fieldValues',
-				displayName: 'Field',
-				values: [
-					{
-						displayName: 'Field ID',
-						name: 'id',
-						type: 'string',
-						default: '',
-						placeholder: 'e.g. service, cod, insurance, package_description',
-						description: 'Field ID retrieved from getCourierFields',
-					},
-					{
-						displayName: 'Field Value',
-						name: 'value',
-						type: 'string',
-						default: '',
-						placeholder: 'e.g. dhl, 101, 55',
-						description: 'Value for the field. For dates provide unix timestamp seconds.',
-					},
-				],
-			},
-		],
-		description: 'Courier specific parameters retrieved from getCourierFields',
-	},
-	{
-		displayName: 'Additional Form Fields (JSON)',
-		name: 'fieldsJson',
-		type: 'string',
-		default: '',
-		placeholder: '[{"id": "service", "value": "dhl"}, {"id": "cod", "value": 100}]',
-		displayOptions: {
-			show: {
-				resource: ['courierShipments'],
-				operation: ['createPackage', 'getPricePackage', 'getCourierServices'],
-				createPackageMode: ['fields'],
-			},
-		},
-		description: 'Optional raw JSON array of field objects: [{"id": string, "value": any}]. Merged with Courier Form Fields.',
-	},
-	{
-		displayName: 'Packages / Parcels',
-		name: 'packagesUi',
-		placeholder: 'Add Parcel',
-		type: 'fixedCollection',
-		typeOptions: {
-			multipleValues: true,
-		},
-		default: {},
-		displayOptions: {
-			show: {
-				resource: ['courierShipments'],
-				operation: ['createPackage', 'getPricePackage', 'getCourierServices'],
-				createPackageMode: ['fields'],
-			},
-		},
-		options: [
-			{
-				name: 'packageValues',
-				displayName: 'Parcel',
-				values: [
-					{
-						displayName: 'Weight (kg)',
-						name: 'weight',
-						type: 'number',
-						default: 1,
-						description: 'Parcel weight in kilograms (required by BaseLinker for at least the first parcel)',
-					},
-					{
-						displayName: 'Length (cm)',
-						name: 'length',
-						type: 'number',
-						default: 20,
-						description: 'Parcel length in centimeters',
-					},
-					{
-						displayName: 'Width (cm)',
-						name: 'width',
-						type: 'number',
-						default: 15,
-						description: 'Parcel width in centimeters',
-					},
-					{
-						displayName: 'Height (cm)',
-						name: 'height',
-						type: 'number',
-						default: 10,
-						description: 'Parcel height in centimeters',
-					},
-					{
-						displayName: 'Custom Size (Non-Standard)',
-						name: 'size_custom',
-						type: 'boolean',
-						default: false,
-						description: 'Whether the parcel has non-standard custom dimensions',
-					},
-				],
-			},
-		],
-		description: 'List of parcel dimensions and weights to create',
-	},
-	{
-		displayName: 'Packages / Parcels (JSON)',
-		name: 'packagesJson',
-		type: 'string',
-		default: '',
-		placeholder: '[{"weight": 1.5, "length": 25, "width": 20, "height": 10}]',
-		displayOptions: {
-			show: {
-				resource: ['courierShipments'],
-				operation: ['createPackage', 'getPricePackage', 'getCourierServices'],
-				createPackageMode: ['fields'],
-			},
-		},
-		description: 'Optional raw JSON array of parcel objects. If provided, overrides or complements the visual parcel collection.',
-	},
+	...createCourierFieldsAndPackagesProperties('createPackage', 'createPackageMode'),
 
 	// ----------------------------------
 	//   Fields for createPackageManual
@@ -616,6 +615,7 @@ export const courierShipmentsFields: INodeProperties[] = [
 		},
 		description: 'Raw JSON object containing parameters for getPricePackage matching BaseLinker documentation',
 	},
+	...createCourierFieldsAndPackagesProperties('getPricePackage', 'getPricePackageMode'),
 
 	// ----------------------------------
 	//   Fields for getCourierServices
@@ -660,6 +660,7 @@ export const courierShipmentsFields: INodeProperties[] = [
 		},
 		description: 'Raw JSON object containing parameters for getCourierServices matching BaseLinker documentation',
 	},
+	...createCourierFieldsAndPackagesProperties('getCourierServices', 'getCourierServicesMode'),
 
 	// ----------------------------------
 	//   Fields for getCourierDocument

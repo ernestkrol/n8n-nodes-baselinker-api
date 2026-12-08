@@ -582,9 +582,70 @@ export const productCatalogOperations: INodeProperties[] = [
 ];
 
 export const productCatalogFields: INodeProperties[] = [
-// ----------------------------------
+	// ----------------------------------
+	//   Parameter Mode toggle for core Product Catalog operations
+	// ----------------------------------
+	{
+		displayName: 'Parameter Input Mode',
+		name: 'parameterMode',
+		type: 'options',
+		options: [
+			{
+				name: 'Form Fields',
+				value: 'fields',
+				description: 'Configure parameters using visual UI fields',
+			},
+			{
+				name: 'Raw Parameters (JSON)',
+				value: 'json',
+				description: 'Provide parameters directly as a JSON object matching BaseLinker API documentation',
+			},
+		],
+		default: 'fields',
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: [
+					'getInventoryProductsList',
+					'getInventoryProductsData',
+					'getInventoryProductsStock',
+					'getInventoryProductsPrices',
+					'getInventoryProductLogs',
+					'addInventory',
+					'addInventoryWarehouse',
+					'updateInventoryProductsStock',
+					'updateInventoryProductsPrices',
+					'addInventoryProduct',
+					'addInventoryCategory',
+					'addInventoryManufacturer',
+					'addInventoryPriceGroup',
+					'addInventoryTag',
+					'getSyncLogList',
+					'addInventoryPromotion',
+				],
+			},
+		},
+		description: 'Choose whether to configure parameters via form fields or raw JSON payload',
+	},
+
+	// ----------------------------------
 	//   Fields for getInventoryProductsList
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getInventoryProductsList'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getInventoryProductsList method',
+	},
 	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
@@ -792,6 +853,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for getInventoryProductsData
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307,\n  "products": [2685]\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getInventoryProductsData'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getInventoryProductsData method',
+	},
+	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
 		type: 'options',
@@ -901,6 +977,21 @@ export const productCatalogFields: INodeProperties[] = [
 	// ----------------------------------
 	//   Fields for getInventoryProductsStock
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getInventoryProductsStock'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getInventoryProductsStock method',
+	},
 	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
@@ -1087,6 +1178,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for getInventoryProductsPrices
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getInventoryProductsPrices'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getInventoryProductsPrices method',
+	},
+	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
 		type: 'options',
@@ -1175,6 +1281,21 @@ export const productCatalogFields: INodeProperties[] = [
 	// ----------------------------------
 	//   Fields for getInventoryProductLogs
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "product_id": 2685\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getInventoryProductLogs'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getInventoryProductLogs method',
+	},
 	{
 		displayName: 'Product ID',
 		name: 'product_id',
@@ -1351,6 +1472,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for addInventory
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "name": "Main Catalog",\n  "description": "Primary product catalog",\n  "languages": ["pl"],\n  "default_language": "pl",\n  "reservations": true\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventory'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventory method',
+	},
+	{
 		displayName: 'Catalog Name',
 		name: 'name',
 		type: 'string',
@@ -1523,6 +1659,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for addInventoryWarehouse
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "name": "Main Warehouse",\n  "description": "Central facility",\n  "stock_edition": true\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryWarehouse'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryWarehouse method',
+	},
+	{
 		displayName: 'Warehouse Name',
 		name: 'name',
 		type: 'string',
@@ -1676,6 +1827,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for updateInventoryProductsStock
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307,\n  "products": {\n    "2685": {\n      "bl_206": 5\n    }\n  }\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['updateInventoryProductsStock'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to updateInventoryProductsStock method',
+	},
+	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
 		type: 'options',
@@ -1794,6 +1960,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for updateInventoryProductsPrices
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307,\n  "products": {\n    "2685": {\n      "105": 21.99\n    }\n  }\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['updateInventoryProductsPrices'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to updateInventoryProductsPrices method',
+	},
+	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
 		type: 'options',
@@ -1911,6 +2092,21 @@ export const productCatalogFields: INodeProperties[] = [
 	// ----------------------------------
 	//   Fields for addInventoryProduct
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307,\n  "sku": "PROD-001",\n  "ean": "5901234567890",\n  "tax_rate": 23,\n  "prices": {\n    "105": 49.99\n  },\n  "stock": {\n    "bl_206": 10\n  },\n  "text_fields": {\n    "name": "Example Product"\n  }\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryProduct'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryProduct method',
+	},
 	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
@@ -2373,6 +2569,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for addInventoryCategory
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "inventory_id": 307,\n  "name": "Electronics",\n  "parent_id": 0\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryCategory'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryCategory method',
+	},
+	{
 		displayName: 'Catalog Name or ID',
 		name: 'inventory_id',
 		type: 'options',
@@ -2523,6 +2734,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for addInventoryManufacturer
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "manufacturer_name": "ACME"\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryManufacturer'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryManufacturer method',
+	},
+	{
 		displayName: 'Manufacturer Name',
 		name: 'manufacturer_name',
 		type: 'string',
@@ -2660,6 +2886,21 @@ export const productCatalogFields: INodeProperties[] = [
 	// ----------------------------------
 	//   Fields for addInventoryPriceGroup
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "name": "Retail PLN",\n  "currency": "PLN",\n  "description": "Default retail prices"\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryPriceGroup'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryPriceGroup method',
+	},
 	{
 		displayName: 'Price Group Name',
 		name: 'name',
@@ -2812,6 +3053,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for addInventoryTag
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "name": "Bestseller"\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryTag'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryTag method',
+	},
+	{
 		displayName: 'Tag Name',
 		name: 'name',
 		type: 'string',
@@ -2905,6 +3161,21 @@ export const productCatalogFields: INodeProperties[] = [
 	//   Fields for getSyncLogList
 	// ----------------------------------
 	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "source": "allegro",\n  "errors_only": false\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['getSyncLogList'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to getSyncLogList method',
+	},
+	{
 		displayName: 'Marketplace Source',
 		name: 'source',
 		type: 'options',
@@ -2957,6 +3228,21 @@ export const productCatalogFields: INodeProperties[] = [
 	// ----------------------------------
 	//   Fields for addInventoryPromotion
 	// ----------------------------------
+	{
+		displayName: 'Parameters (JSON)',
+		name: 'parametersJson',
+		type: 'json',
+		default: '{\n  "price_group_filter": {\n    "name": "Weekend Sale",\n    "target_price_group_id": 105,\n    "price_multiplier": 0.85\n  }\n}',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['productCatalog'],
+				operation: ['addInventoryPromotion'],
+				parameterMode: ['json'],
+			},
+		},
+		description: 'Raw JSON parameters object sent to addInventoryPromotion method',
+	},
 	{
 		displayName: 'Promotion ID (for Update)',
 		name: 'promotion_id',
